@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVT 3e – Chapitre 5 : Infection et Défense Immédiate</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --card: #161b27;
+    --card2: #1c2333;
+    --teal: #00c9a7;
+    --coral: #ff6b6b;
+    --amber: #ffd166;
+    --blue: #4ecdc4;
+    --purple: #a29bfe;
+    --text: #e8eaf0;
+    --muted: #7a8299;
+    --border: rgba(255,255,255,0.07);
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-weight: 400;
+line-height: 1.7;
+min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+background: linear-gradient(135deg, #0e1117 0%, #0d2238 50%, #0e1117 100%);
+border-bottom: 1px solid var(–border);
+padding: 60px 24px 48px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+.hero::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,201,167,0.12) 0%, transparent 70%);
+}
+.hero-label {
+display: inline-block;
+background: rgba(0,201,167,0.15);
+border: 1px solid rgba(0,201,167,0.3);
+color: var(–teal);
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 5px 14px;
+border-radius: 100px;
+margin-bottom: 20px;
+}
+.hero h1 {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(28px, 6vw, 52px);
+font-weight: 900;
+line-height: 1.1;
+margin-bottom: 12px;
+background: linear-gradient(135deg, #ffffff 0%, var(–teal) 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.hero-sub {
+color: var(–muted);
+font-size: 15px;
+max-width: 500px;
+margin: 0 auto 28px;
+}
+.hero-pills {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+justify-content: center;
+}
+.pill {
+background: var(–card2);
+border: 1px solid var(–border);
+border-radius: 100px;
+padding: 6px 16px;
+font-size: 13px;
+color: var(–muted);
+}
+.pill span { color: var(–teal); margin-right: 4px; }
+
+/* ── NAV ── */
+.nav-tabs {
+display: flex;
+overflow-x: auto;
+gap: 0;
+background: var(–card);
+border-bottom: 1px solid var(–border);
+scrollbar-width: none;
+position: sticky;
+top: 0;
+z-index: 100;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+flex-shrink: 0;
+padding: 16px 20px;
+border: none;
+background: none;
+color: var(–muted);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+border-bottom: 2px solid transparent;
+transition: all 0.2s;
+white-space: nowrap;
+}
+.tab-btn.active { color: var(–teal); border-bottom-color: var(–teal); }
+.tab-btn:hover:not(.active) { color: var(–text); }
+
+/* ── CONTENT ── */
+.content { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+.section { display: none; animation: fadeIn 0.3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ── LESSON CARDS ── */
+.lesson-block {
+margin-bottom: 32px;
+border: 1px solid var(–border);
+border-radius: 16px;
+overflow: hidden;
+}
+.lesson-header {
+padding: 20px 24px;
+display: flex;
+align-items: center;
+gap: 14px;
+cursor: pointer;
+background: var(–card);
+user-select: none;
+}
+.lesson-header:hover { background: var(–card2); }
+.lesson-num {
+width: 36px; height: 36px;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-size: 14px; font-weight: 700; flex-shrink: 0;
+}
+.l1 .lesson-num { background: rgba(0,201,167,0.15); color: var(–teal); }
+.l2 .lesson-num { background: rgba(255,107,107,0.15); color: var(–coral); }
+.l3 .lesson-num { background: rgba(255,209,102,0.15); color: var(–amber); }
+.l4 .lesson-num { background: rgba(162,155,254,0.15); color: var(–purple); }
+.lesson-header h3 { font-size: 16px; font-weight: 600; flex: 1; }
+.lesson-arrow { color: var(–muted); transition: transform 0.3s; font-size: 18px; }
+.lesson-block.open .lesson-arrow { transform: rotate(90deg); }
+.lesson-body { display: none; padding: 24px; background: var(–card2); border-top: 1px solid var(–border); }
+.lesson-block.open .lesson-body { display: block; }
+
+/* ── BILAN BOX ── */
+.bilan {
+border-radius: 12px;
+padding: 20px;
+margin: 20px 0 0;
+}
+.bilan-teal { background: rgba(0,201,167,0.08); border: 1px solid rgba(0,201,167,0.2); }
+.bilan-coral { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); }
+.bilan-amber { background: rgba(255,209,102,0.08); border: 1px solid rgba(255,209,102,0.2); }
+.bilan-purple { background: rgba(162,155,254,0.08); border: 1px solid rgba(162,155,254,0.2); }
+.bilan-title {
+font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+text-transform: uppercase; margin-bottom: 12px;
+}
+.bilan-teal .bilan-title { color: var(–teal); }
+.bilan-coral .bilan-title { color: var(–coral); }
+.bilan-amber .bilan-title { color: var(–amber); }
+.bilan-purple .bilan-title { color: var(–purple); }
+
+/* ── KEY TERMS ── */
+.term { display: inline; }
+.kw { font-weight: 600; }
+.kw-teal { color: var(–teal); }
+.kw-coral { color: var(–coral); }
+.kw-amber { color: var(–amber); }
+.kw-purple { color: var(–purple); }
+.kw-blue { color: var(–blue); }
+
+p { margin-bottom: 12px; font-size: 15px; }
+ul, ol { padding-left: 20px; margin-bottom: 12px; }
+li { font-size: 15px; margin-bottom: 6px; }
+
+/* ── SCHEMA PHAGOCYTOSE ── */
+.schema-box {
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 20px;
+margin: 16px 0;
+text-align: center;
+}
+.phago-steps {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+justify-content: center;
+margin-top: 12px;
+}
+.phago-step {
+flex: 1;
+min-width: 120px;
+max-width: 160px;
+background: var(–card2);
+border-radius: 10px;
+padding: 14px 10px;
+position: relative;
+border: 1px solid var(–border);
+}
+.phago-step .step-icon { font-size: 28px; margin-bottom: 6px; }
+.phago-step .step-name { font-size: 12px; font-weight: 700; color: var(–purple); text-transform: uppercase; letter-spacing: 1px; }
+.phago-step .step-desc { font-size: 12px; color: var(–muted); margin-top: 4px; }
+.arrow-right { display: flex; align-items: center; color: var(–muted); font-size: 20px; padding-top: 10px; }
+
+/* ── EXERCISES ── */
+.ex-block {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 24px;
+margin-bottom: 24px;
+}
+.ex-header {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 16px;
+}
+.ex-num {
+background: var(–teal);
+color: #000;
+font-weight: 700;
+font-size: 13px;
+padding: 4px 12px;
+border-radius: 100px;
+}
+.ex-title { font-size: 16px; font-weight: 600; }
+.ex-difficulty {
+margin-left: auto;
+font-size: 11px;
+padding: 3px 10px;
+border-radius: 100px;
+font-weight: 600;
+}
+.easy { background: rgba(0,201,167,0.15); color: var(–teal); }
+.medium { background: rgba(255,209,102,0.15); color: var(–amber); }
+.hard { background: rgba(255,107,107,0.15); color: var(–coral); }
+
+/* ── QCM ── */
+.qcm-q { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+.qcm-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.qcm-opt {
+padding: 12px 16px;
+border: 1px solid var(–border);
+border-radius: 10px;
+cursor: pointer;
+font-size: 14px;
+transition: all 0.2s;
+background: var(–card2);
+text-align: left;
+}
+.qcm-opt:hover { border-color: var(–teal); color: var(–teal); }
+.qcm-opt.correct { background: rgba(0,201,167,0.15); border-color: var(–teal); color: var(–teal); }
+.qcm-opt.wrong { background: rgba(255,107,107,0.12); border-color: var(–coral); color: var(–coral); }
+.qcm-opt:disabled, .qcm-opt.done { pointer-events: none; }
+
+.feedback {
+display: none;
+padding: 12px 16px;
+border-radius: 10px;
+font-size: 14px;
+margin-top: 8px;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: rgba(0,201,167,0.1); color: var(–teal); border: 1px solid rgba(0,201,167,0.25); }
+.feedback.ko { background: rgba(255,107,107,0.1); color: var(–coral); border: 1px solid rgba(255,107,107,0.25); }
+
+/* ── OPEN QUESTIONS ── */
+.open-q { font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+.open-input {
+width: 100%;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 12px 14px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+resize: vertical;
+min-height: 80px;
+outline: none;
+transition: border-color 0.2s;
+margin-bottom: 10px;
+}
+.open-input:focus { border-color: var(–teal); }
+.btn-show {
+background: none;
+border: 1px solid var(–teal);
+color: var(–teal);
+padding: 8px 18px;
+border-radius: 8px;
+cursor: pointer;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 600;
+transition: all 0.2s;
+}
+.btn-show:hover { background: var(–teal); color: #000; }
+.correction {
+display: none;
+margin-top: 12px;
+padding: 14px 16px;
+background: rgba(0,201,167,0.07);
+border: 1px solid rgba(0,201,167,0.2);
+border-radius: 10px;
+font-size: 14px;
+color: var(–text);
+}
+.correction.show { display: block; }
+.corr-label { color: var(–teal); font-weight: 700; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+
+/* ── SCORE ── */
+.score-bar {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 24px;
+text-align: center;
+margin-bottom: 32px;
+}
+.score-title { font-size: 14px; color: var(–muted); margin-bottom: 8px; }
+.score-num { font-family: ‘Playfair Display’, serif; font-size: 48px; color: var(–teal); }
+.score-den { font-size: 18px; color: var(–muted); }
+
+/* ── SEPARATORS ── */
+.sep { border: none; border-top: 1px solid var(–border); margin: 24px 0; }
+.section-label {
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: var(–muted);
+margin: 28px 0 16px;
+}
+
+/* ── GLOSSARY ── */
+.glossary-grid { display: flex; flex-direction: column; gap: 10px; }
+.glos-item {
+background: var(–card2);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 14px 18px;
+display: flex;
+gap: 14px;
+align-items: flex-start;
+}
+.glos-term { font-weight: 700; font-size: 14px; min-width: 140px; flex-shrink: 0; }
+.glos-def { font-size: 14px; color: var(–muted); }
+
+/* Mobile */
+@media (max-width: 500px) {
+.phago-steps { flex-direction: column; align-items: center; }
+.phago-step { max-width: 100%; width: 100%; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HERO -->
+
+<div class="hero">
+  <div class="hero-label">SVT – 3ème</div>
+  <h1>Infection &amp; Défense Immédiate</h1>
+  <p class="hero-sub">Cours complet et exercices interactifs – CHAPITRE 5</p>
+  <div class="hero-pills">
+    <div class="pill"><span>📚</span> 4 leçons</div>
+    <div class="pill"><span>✏️</span> Exercices variés</div>
+    <div class="pill"><span>🔬</span> Sciences Vie &amp; Terre</div>
+  </div>
+</div>
+
+<!-- NAV -->
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showSection('cours')">📖 Cours</button>
+  <button class="tab-btn" onclick="showSection('schema')">🔬 Schéma</button>
+  <button class="tab-btn" onclick="showSection('exercices')">✏️ Exercices</button>
+  <button class="tab-btn" onclick="showSection('glossaire')">📝 Glossaire</button>
+</div>
+
+<!-- ════ COURS ════ -->
+
+<div class="content">
+<div id="cours" class="section active">
+
+  <p class="section-label">Leçons du chapitre</p>
+
+  <!-- LEÇON 1 -->
+
+  <div class="lesson-block l1 open" id="l1">
+    <div class="lesson-header" onclick="toggleLesson('l1')">
+      <div class="lesson-num">1</div>
+      <h3>Les microbes autour de nous</h3>
+      <span class="lesson-arrow">›</span>
+    </div>
+    <div class="lesson-body">
+      <p><strong>Question clé :</strong> <em class="kw kw-teal">Les micro-organismes autour de nous sont-ils dangereux ?</em></p>
+
+```
+  <p>Nous vivons entourés de millions de <span class="kw kw-teal">micro-organismes</span> (bactéries, virus, champignons…). Ils colonisent notre <span class="kw kw-teal">peau</span> et nos <span class="kw kw-teal">muqueuses</span> (bouche, nez, intestins…), mais ils sont normalement <strong>absents à l'intérieur</strong> de notre corps.</p>
+
+  <p>🫁 <strong>Pourquoi les poumons ne sont-ils pas "l'intérieur" du corps ?</strong><br>
+  Les poumons sont en contact direct avec l'air extérieur via les voies respiratoires. Comme la surface des poumons communique avec l'environnement, elle est considérée comme une "frontière" avec l'extérieur, et non comme l'intérieur du corps.</p>
+
+  <div class="bilan bilan-teal">
+    <div class="bilan-title">📌 Bilan – Leçon 1</div>
+    <p>Notre environnement est peuplé de micro-organismes qui tapissent notre <span class="kw kw-teal">peau</span> et nos <span class="kw kw-teal">muqueuses</span>.</p>
+    <p>La peau, les muqueuses et leur <span class="kw kw-teal">microbiote</span> forment des <span class="kw kw-teal">barrières passives</span> qui empêchent <span class="kw kw-teal">l'entrée</span> des microbes dans l'organisme.</p>
+    <p>Les muqueuses sont <span class="kw kw-teal">fines</span> et <span class="kw kw-teal">très irriguées</span> par les vaisseaux sanguins. Elles présentent de <span class="kw kw-teal">grandes surfaces de contact</span> avec l'environnement → c'est une <span class="kw kw-teal">fragilité</span>.</p>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- LEÇON 2 -->
+
+  <div class="lesson-block l2" id="l2">
+    <div class="lesson-header" onclick="toggleLesson('l2')">
+      <div class="lesson-num">2</div>
+      <h3>Les mesures de protection</h3>
+      <span class="lesson-arrow">›</span>
+    </div>
+    <div class="lesson-body">
+      <p><strong>Question clé :</strong> <em class="kw kw-coral">Comment se protéger des micro-organismes pathogènes ?</em></p>
+
+```
+  <p>Même si les barrières naturelles (peau, muqueuses) sont efficaces, des microbes peuvent parfois les traverser. On utilise alors deux stratégies complémentaires :</p>
+
+  <p>🧼 <strong>1. L'asepsie</strong> – prévenir la contamination</p>
+  <p>L'<span class="kw kw-coral">asepsie</span> consiste à réduire le nombre de microbes présents <em>à l'extérieur</em> de l'organisme pour éviter qu'ils ne pénètrent. Exemples : se laver les mains avec du savon, stériliser le matériel chirurgical.</p>
+
+  <p>🩺 <strong>2. Les antiseptiques</strong> – lutter contre l'infection</p>
+  <p>Les <span class="kw kw-coral">antiseptiques</span> visent à réduire les microbes qui ont <em>déjà franchi</em> la peau ou les muqueuses. Ils s'appliquent directement sur les plaies.</p>
+
+  <p>⚠️ <strong>Conditions d'utilisation d'un antiseptique :</strong> Il faut d'abord nettoyer la plaie à l'eau et au savon, puis appliquer l'antiseptique. Il ne doit pas être avalé ni mis dans les yeux.</p>
+
+  <div class="bilan bilan-coral">
+    <div class="bilan-title">📌 Bilan – Leçon 2</div>
+    <p>Les risques de <span class="kw kw-coral">contamination</span> sont limités par la pratique de <span class="kw kw-coral">l'asepsie</span>. L'objectif est de réduire le nombre de microbes à <span class="kw kw-coral">l'extérieur</span> de l'organisme afin d'empêcher leur entrée.</p>
+    <p>Les risques d'<span class="kw kw-coral">infection</span> sont limités par l'utilisation de produits <span class="kw kw-coral">antiseptiques</span>. Ils visent à <span class="kw kw-coral">réduire le nombre de microbes</span> qui ont réussi à franchir la peau et/ou les muqueuses.</p>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- LEÇON 3 -->
+
+  <div class="lesson-block l3" id="l3">
+    <div class="lesson-header" onclick="toggleLesson('l3')">
+      <div class="lesson-num">3</div>
+      <h3>La réaction de l'organisme lors d'une infection</h3>
+      <span class="lesson-arrow">›</span>
+    </div>
+    <div class="lesson-body">
+      <p><strong>Question clé :</strong> <em class="kw kw-amber">Comment l'organisme réagit-il en cas d'infection ?</em></p>
+
+```
+  <p>Quand les barrières sont franchies, l'organisme déclenche une réaction immédiate : la <span class="kw kw-amber">réaction inflammatoire</span>.</p>
+
+  <p>🩸 <strong>Les cellules du sang</strong></p>
+  <p>Le sang contient des <span class="kw kw-amber">globules rouges</span> (transport de l'O₂), des <span class="kw kw-amber">plaquettes</span> (coagulation) et des <span class="kw kw-amber">leucocytes = globules blancs</span> (défense).</p>
+
+  <p>🦠 <strong>La réaction inflammatoire</strong><br>
+  Des cellules <span class="kw kw-amber">sentinelles</span> détectent les microbes et émettent un signal chimique de danger. Ce signal déclenche la réaction inflammatoire : rougeur, chaleur, gonflement, douleur au niveau de la zone infectée.</p>
+
+  <div class="bilan bilan-amber">
+    <div class="bilan-title">📌 Bilan – Leçon 3</div>
+    <p>Quand des microbes franchissent une barrière (= peau ou muqueuses), c'est <span class="kw kw-amber">l'infection</span>. On observe alors la mise en place d'<span class="kw kw-amber">une réaction inflammatoire</span> : un mécanisme de défense rapide et local.</p>
+    <p>Cette réaction met en jeu certains <span class="kw kw-amber">leucocytes (= globules blancs)</span>, appelés <span class="kw kw-amber">phagocytes</span>, qui détruisent les microbes par <span class="kw kw-amber">phagocytose</span>.</p>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- LEÇON 4 -->
+
+  <div class="lesson-block l4" id="l4">
+    <div class="lesson-header" onclick="toggleLesson('l4')">
+      <div class="lesson-num">4</div>
+      <h3>La réponse rapide des leucocytes – La phagocytose</h3>
+      <span class="lesson-arrow">›</span>
+    </div>
+    <div class="lesson-body">
+      <p><strong>Question clé :</strong> <em class="kw kw-purple">Comment les phagocytes agissent-ils contre les microbes ?</em></p>
+
+```
+  <p>Les <span class="kw kw-purple">phagocytes</span> sont des leucocytes (globules blancs) spécialisés dans la destruction des microbes. Ils sont attirés vers la zone infectée par les signaux chimiques émis lors de la réaction inflammatoire.</p>
+
+  <p>🔬 <strong>Les 4 étapes de la phagocytose :</strong></p>
+
+  <div class="schema-box">
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">Schéma des étapes de la phagocytose</div>
+    <div class="phago-steps">
+      <div class="phago-step">
+        <div class="step-icon">👀</div>
+        <div class="step-name">Étape 0</div>
+        <div class="step-desc">Détection du microbe par le phagocyte</div>
+      </div>
+      <div class="phago-step">
+        <div class="step-icon">🤝</div>
+        <div class="step-name">Adhésion</div>
+        <div class="step-desc">Le phagocyte se colle au microbe</div>
+      </div>
+      <div class="phago-step">
+        <div class="step-icon">🫧</div>
+        <div class="step-name">Ingestion</div>
+        <div class="step-desc">Le phagocyte "avale" le microbe</div>
+      </div>
+      <div class="phago-step">
+        <div class="step-icon">⚗️</div>
+        <div class="step-name">Digestion</div>
+        <div class="step-desc">Le microbe est détruit par des enzymes</div>
+      </div>
+      <div class="phago-step">
+        <div class="step-icon">🗑️</div>
+        <div class="step-name">Expulsion</div>
+        <div class="step-desc">Les débris cellulaires sont rejetés</div>
+      </div>
+    </div>
+  </div>
+
+  <p>💊 <strong>Les antibiotiques</strong><br>
+  Les <span class="kw kw-purple">antibiotiques</span> sont des médicaments composés de molécules qui <span class="kw kw-purple">détruisent ou inactivent</span> certaines bactéries. Attention : ils sont <span class="kw kw-purple">inefficaces contre les virus</span> !</p>
+
+  <p>🧫 <strong>L'antibiogramme</strong><br>
+  C'est un test qui détermine la <span class="kw kw-purple">sensibilité</span> des bactéries à différents antibiotiques. Plus le diamètre de décoloration (auréole) est grand, plus la bactérie est sensible à cet antibiotique.</p>
+
+  <div class="bilan bilan-purple">
+    <div class="bilan-title">📌 Bilan – Leçon 4</div>
+    <p>La phagocytose implique <span class="kw kw-purple">l'adhésion</span> du microbe, son <span class="kw kw-purple">ingestion</span> puis sa <span class="kw kw-purple">digestion</span> par le phagocyte. Enfin, il y a <span class="kw kw-purple">expulsion</span> des débris cellulaires.</p>
+    <p>Les <span class="kw kw-purple">antibiotiques</span> détruisent ou inactivent les bactéries, mais sont <span class="kw kw-purple">inefficaces contre les virus</span>. L'<span class="kw kw-purple">usage abusif</span> est à l'origine de l'augmentation des <span class="kw kw-purple">bactéries résistantes</span>.</p>
+  </div>
+</div>
+```
+
+  </div>
+
+</div><!-- /cours -->
+
+<!-- ════ SCHÉMA ════ -->
+
+<div id="schema" class="section">
+  <p class="section-label">Schéma récapitulatif interactif</p>
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:24px;">
+    <h3 style="font-family:'Playfair Display',serif; font-size:20px; margin-bottom:20px; color:var(--teal);">Les défenses de l'organisme face aux microbes</h3>
+
+```
+<!-- Niveau 1 -->
+<div style="text-align:center; margin-bottom:24px;">
+  <div style="display:inline-block; background:rgba(0,201,167,0.1); border:2px solid var(--teal); border-radius:12px; padding:14px 28px;">
+    <div style="font-size:12px; color:var(--teal); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">NIVEAU 1</div>
+    <div style="font-size:16px; font-weight:700;">Barrières passives</div>
+    <div style="font-size:13px; color:var(--muted); margin-top:4px;">Peau · Muqueuses · Microbiote</div>
+  </div>
+</div>
+
+<div style="text-align:center; color:var(--muted); font-size:22px; margin-bottom:16px;">↓ Si microbes franchissent les barrières</div>
+
+<!-- Niveau 2 -->
+<div style="text-align:center; margin-bottom:24px;">
+  <div style="display:inline-block; background:rgba(255,209,102,0.1); border:2px solid var(--amber); border-radius:12px; padding:14px 28px;">
+    <div style="font-size:12px; color:var(--amber); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">NIVEAU 2 – Réaction inflammatoire</div>
+    <div style="font-size:16px; font-weight:700;">Réponse rapide et locale</div>
+    <div style="font-size:13px; color:var(--muted); margin-top:4px;">Rougeur · Chaleur · Gonflement · Douleur</div>
+  </div>
+</div>
+
+<div style="text-align:center; color:var(--muted); font-size:22px; margin-bottom:16px;">↓ Recrutement des phagocytes</div>
+
+<!-- Niveau 3 -->
+<div style="text-align:center; margin-bottom:24px;">
+  <div style="display:inline-block; background:rgba(162,155,254,0.1); border:2px solid var(--purple); border-radius:12px; padding:14px 28px;">
+    <div style="font-size:12px; color:var(--purple); letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;">NIVEAU 3 – Phagocytose</div>
+    <div style="font-size:16px; font-weight:700;">Destruction des microbes</div>
+    <div style="font-size:13px; color:var(--muted); margin-top:4px;">Adhésion → Ingestion → Digestion → Expulsion</div>
+  </div>
+</div>
+
+<!-- Antibiotiques -->
+<hr class="sep">
+<div style="background:rgba(255,107,107,0.08); border:1px solid rgba(255,107,107,0.2); border-radius:12px; padding:16px 20px;">
+  <div style="font-size:12px; color:var(--coral); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;">En cas d'infection bactérienne persistante</div>
+  <p style="font-size:14px; margin:0;">→ <span style="color:var(--coral); font-weight:600;">Antibiotiques</span> : détruisent les bactéries (⚠️ inefficaces contre les virus)</p>
+  <p style="font-size:14px; margin-top:6px;">→ <span style="color:var(--coral); font-weight:600;">Antibiogramme</span> : choisir l'antibiotique le plus efficace</p>
+</div>
+```
+
+  </div>
+
+  <!-- Asepsie vs Antisepsie -->
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px;">
+    <h3 style="font-size:17px; font-weight:700; margin-bottom:16px;">Asepsie vs Antisepsie : quelle différence ?</h3>
+    <div style="display:flex; gap:16px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:200px; background:rgba(0,201,167,0.08); border:1px solid rgba(0,201,167,0.2); border-radius:10px; padding:16px;">
+        <div style="color:var(--teal); font-weight:700; margin-bottom:8px;">🧼 Asepsie</div>
+        <p style="font-size:14px; margin:0;">Empêche les microbes d'<strong>entrer</strong>. Agit à l'<strong>extérieur</strong> de l'organisme.<br><em>Ex : se laver les mains, stériliser les instruments</em></p>
+      </div>
+      <div style="flex:1; min-width:200px; background:rgba(255,107,107,0.08); border:1px solid rgba(255,107,107,0.2); border-radius:10px; padding:16px;">
+        <div style="color:var(--coral); font-weight:700; margin-bottom:8px;">🩹 Antisepsie</div>
+        <p style="font-size:14px; margin:0;">Détruit les microbes qui ont <strong>déjà pénétré</strong>. Agit sur les <strong>muqueuses/plaies</strong>.<br><em>Ex : antiseptique sur une blessure</em></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ EXERCICES ════ -->
+
+<div id="exercices" class="section">
+  <p class="section-label">Exercices interactifs</p>
+
+  <div class="score-bar">
+    <div class="score-title">Score QCM</div>
+    <div><span class="score-num" id="score">0</span> <span class="score-den">/ 6</span></div>
+  </div>
+
+  <!-- EX 1 : QCM -->
+
+  <div class="ex-block">
+    <div class="ex-header">
+      <span class="ex-num">EX 1</span>
+      <span class="ex-title">QCM – Les barrières naturelles</span>
+      <span class="ex-difficulty easy">Facile</span>
+    </div>
+
+```
+<!-- Q1 -->
+<div class="qcm-q">1. Parmi ces éléments, lequel constitue une barrière passive contre les microbes ?</div>
+<div class="qcm-options" id="q1">
+  <button class="qcm-opt" onclick="checkQcm(this,'q1','A','A','La peau est bien une barrière passive : elle empêche mécaniquement les microbes de pénétrer dans le corps.')">A. La peau</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q1','B','A','Non. Les globules blancs (leucocytes) participent à la défense active, pas aux barrières passives.')">B. Les globules blancs</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q1','C','A','Non. Les antibiotiques sont des médicaments et non des barrières naturelles.')">C. Les antibiotiques</button>
+</div>
+<div class="feedback" id="fb-q1"></div>
+
+<hr class="sep">
+
+<!-- Q2 -->
+<div class="qcm-q">2. Pourquoi les muqueuses sont-elles considérées comme des zones fragiles ?</div>
+<div class="qcm-options" id="q2">
+  <button class="qcm-opt" onclick="checkQcm(this,'q2','A','B','Non. Les muqueuses ne sont pas épaisses, elles sont au contraire fines.')">A. Elles sont épaisses et résistantes</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q2','B','B','Correct ! Les muqueuses sont fines, très irriguées et présentent de grandes surfaces de contact avec l\'environnement → fragilité.')">B. Elles sont fines, très irriguées et en grand contact avec l'environnement</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q2','C','B','Non. Les muqueuses ne produisent pas d\'antiseptiques.')">C. Elles produisent des antiseptiques naturels</button>
+</div>
+<div class="feedback" id="fb-q2"></div>
+
+<hr class="sep">
+
+<!-- Q3 -->
+<div class="qcm-q">3. L'antiseptique agit :</div>
+<div class="qcm-options" id="q3">
+  <button class="qcm-opt" onclick="checkQcm(this,'q3','A','C','Non. Agir sur les microbes à l\'extérieur avant qu\'ils n\'entrent, c\'est l\'asepsie.')">A. Sur les microbes à l'extérieur du corps pour éviter leur entrée</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q3','B','C','Non. Les antibiotiques agissent sur les bactéries dans le sang.')">B. Sur les bactéries directement dans le sang</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q3','C','C','Correct ! L\'antiseptique réduit le nombre de microbes qui ont réussi à franchir la peau ou les muqueuses.')">C. Sur les microbes qui ont déjà franchi la peau ou les muqueuses</button>
+</div>
+<div class="feedback" id="fb-q3"></div>
+
+<hr class="sep">
+
+<!-- Q4 -->
+<div class="qcm-q">4. La phagocytose est réalisée par :</div>
+<div class="qcm-options" id="q4">
+  <button class="qcm-opt" onclick="checkQcm(this,'q4','A','B','Non. Les globules rouges transportent l\'oxygène, ils ne participent pas à la défense immunitaire.')">A. Les globules rouges</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q4','B','B','Correct ! Les phagocytes sont des leucocytes (globules blancs) spécialisés dans la destruction des microbes.')">B. Les phagocytes (leucocytes)</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q4','C','B','Non. Les plaquettes interviennent dans la coagulation du sang.')">C. Les plaquettes</button>
+</div>
+<div class="feedback" id="fb-q4"></div>
+
+<hr class="sep">
+
+<!-- Q5 -->
+<div class="qcm-q">5. Les antibiotiques sont :</div>
+<div class="qcm-options" id="q5">
+  <button class="qcm-opt" onclick="checkQcm(this,'q5','A','B','Non. Les antibiotiques sont inefficaces contre les virus.')">A. Efficaces contre les virus et les bactéries</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q5','B','B','Correct ! Les antibiotiques détruisent uniquement les bactéries. Ils n\'ont aucun effet sur les virus.')">B. Efficaces uniquement contre les bactéries</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q5','C','B','Non. Les antibiotiques agissent sur les bactéries, pas sur les virus.')">C. Efficaces uniquement contre les virus</button>
+</div>
+<div class="feedback" id="fb-q5"></div>
+
+<hr class="sep">
+
+<!-- Q6 -->
+<div class="qcm-q">6. Dans un antibiogramme, un grand diamètre de décoloration signifie que :</div>
+<div class="qcm-options" id="q6">
+  <button class="qcm-opt" onclick="checkQcm(this,'q6','A','A','Correct ! Plus l\'auréole de décoloration est grande, plus la bactérie est sensible (= détruite) par cet antibiotique.')">A. La bactérie est très sensible à l'antibiotique</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q6','B','A','Non. C\'est l\'inverse : un grand diamètre = bactérie sensible à l\'antibiotique.')">B. La bactérie est résistante à l'antibiotique</button>
+  <button class="qcm-opt" onclick="checkQcm(this,'q6','C','A','Non. La taille du diamètre indique bien la sensibilité ou résistance.')">C. L'antibiotique ne fonctionne pas</button>
+</div>
+<div class="feedback" id="fb-q6"></div>
+```
+
+  </div>
+
+  <!-- EX 2 : Questions ouvertes -->
+
+  <div class="ex-block">
+    <div class="ex-header">
+      <span class="ex-num">EX 2</span>
+      <span class="ex-title">Questions de cours – Réponses courtes</span>
+      <span class="ex-difficulty medium">Moyen</span>
+    </div>
+
+```
+<div style="margin-bottom:20px;">
+  <div class="open-q">1. Cite les 4 étapes de la phagocytose dans l'ordre.</div>
+  <textarea class="open-input" placeholder="Écris ta réponse ici…"></textarea>
+  <button class="btn-show" onclick="toggleCorr('c1')">Voir la correction</button>
+  <div class="correction" id="c1">
+    <div class="corr-label">✅ Correction</div>
+    Les 4 étapes de la phagocytose dans l'ordre : <strong>1. Adhésion</strong> (le phagocyte se colle au microbe) → <strong>2. Ingestion</strong> (le phagocyte avale le microbe) → <strong>3. Digestion</strong> (le microbe est détruit par des enzymes) → <strong>4. Expulsion</strong> (les débris cellulaires sont rejetés).
+  </div>
+</div>
+
+<hr class="sep">
+
+<div style="margin-bottom:20px;">
+  <div class="open-q">2. Explique la différence entre asepsie et antisepsie. Donne un exemple pour chacune.</div>
+  <textarea class="open-input" placeholder="Écris ta réponse ici…"></textarea>
+  <button class="btn-show" onclick="toggleCorr('c2')">Voir la correction</button>
+  <div class="correction" id="c2">
+    <div class="corr-label">✅ Correction</div>
+    <strong>Asepsie :</strong> ensemble des pratiques qui visent à <em>empêcher les microbes d'entrer</em> dans l'organisme, en réduisant leur nombre à l'extérieur. Ex : se laver les mains avec du savon avant de soigner une plaie.<br><br>
+    <strong>Antisepsie :</strong> utilisation de produits antiseptiques pour <em>détruire les microbes qui ont déjà franchi</em> la peau ou les muqueuses. Ex : appliquer de la Bétadine sur une égratignure.
+  </div>
+</div>
+
+<hr class="sep">
+
+<div style="margin-bottom:20px;">
+  <div class="open-q">3. Pourquoi ne faut-il pas prendre des antibiotiques pour une grippe ?</div>
+  <textarea class="open-input" placeholder="Écris ta réponse ici…"></textarea>
+  <button class="btn-show" onclick="toggleCorr('c3')">Voir la correction</button>
+  <div class="correction" id="c3">
+    <div class="corr-label">✅ Correction</div>
+    La grippe est causée par un <strong>virus</strong>, et non par une bactérie. Or, les antibiotiques ne sont efficaces que contre les <strong>bactéries</strong> ; ils sont totalement <strong>inefficaces contre les virus</strong>. De plus, prendre des antibiotiques inutilement favorise l'apparition de <strong>bactéries résistantes</strong>, ce qui est dangereux pour la santé publique.
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- EX 3 : Vrai / Faux -->
+
+  <div class="ex-block">
+    <div class="ex-header">
+      <span class="ex-num">EX 3</span>
+      <span class="ex-title">Vrai ou Faux</span>
+      <span class="ex-difficulty easy">Facile</span>
+    </div>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Indique si chaque affirmation est vraie ou fausse, et corrige si nécessaire.</p>
+
+```
+<div id="vf-container">
+  <div class="vf-item" style="margin-bottom:18px; padding:14px; background:var(--card2); border-radius:10px; border:1px solid var(--border);" id="vf1">
+    <p style="font-size:14px; margin-bottom:10px;"><strong>Affirmation 1 :</strong> Les globules rouges participent à la phagocytose.</p>
+    <div style="display:flex; gap:10px;">
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf1','V','F','FAUX. Ce sont les phagocytes (leucocytes = globules BLANCS) qui réalisent la phagocytose. Les globules rouges transportent uniquement l\'oxygène.')">✅ Vrai</button>
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf1','F','F','FAUX. Ce sont les phagocytes (leucocytes = globules BLANCS) qui réalisent la phagocytose. Les globules rouges transportent uniquement l\'oxygène.')">❌ Faux</button>
+    </div>
+    <div class="feedback" id="fb-vf1"></div>
+  </div>
+
+  <div class="vf-item" style="margin-bottom:18px; padding:14px; background:var(--card2); border-radius:10px; border:1px solid var(--border);" id="vf2">
+    <p style="font-size:14px; margin-bottom:10px;"><strong>Affirmation 2 :</strong> La réaction inflammatoire est un mécanisme de défense rapide et local.</p>
+    <div style="display:flex; gap:10px;">
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf2','V','V','VRAI. La réaction inflammatoire est bien rapide (se déclenche immédiatement) et locale (se produit au site de l\'infection).')">✅ Vrai</button>
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf2','F','V','VRAI. La réaction inflammatoire est bien rapide (se déclenche immédiatement) et locale (se produit au site de l\'infection).')">❌ Faux</button>
+    </div>
+    <div class="feedback" id="fb-vf2"></div>
+  </div>
+
+  <div class="vf-item" style="margin-bottom:18px; padding:14px; background:var(--card2); border-radius:10px; border:1px solid var(--border);" id="vf3">
+    <p style="font-size:14px; margin-bottom:10px;"><strong>Affirmation 3 :</strong> Un usage abusif d'antibiotiques augmente les bactéries résistantes.</p>
+    <div style="display:flex; gap:10px;">
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf3','V','V','VRAI. L\'usage abusif d\'antibiotiques sélectionne les bactéries qui résistent à ces médicaments, ce qui pose un grave problème de santé publique.')">✅ Vrai</button>
+      <button class="qcm-opt" style="flex:1; padding:8px;" onclick="checkVF('vf3','F','V','VRAI. L\'usage abusif d\'antibiotiques sélectionne les bactéries qui résistent à ces médicaments, ce qui pose un grave problème de santé publique.')">❌ Faux</button>
+    </div>
+    <div class="feedback" id="fb-vf3"></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- EX 4 : Synthèse -->
+
+  <div class="ex-block">
+    <div class="ex-header">
+      <span class="ex-num">EX 4</span>
+      <span class="ex-title">Exercice de synthèse</span>
+      <span class="ex-difficulty hard">Difficile</span>
+    </div>
+    <p style="font-size:14px; margin-bottom:14px;">Lucas se blesse au genou en tombant à vélo. Sa plaie saigne et devient rouge, gonflée et chaude. Le lendemain, il a de la fièvre.</p>
+    <div class="open-q">En utilisant le vocabulaire du cours, explique ce qui se passe dans l'organisme de Lucas (barrières, infection, réaction, cellules impliquées).</div>
+    <textarea class="open-input" placeholder="Rédige ta réponse ici…" style="min-height:120px;"></textarea>
+    <button class="btn-show" onclick="toggleCorr('c4')">Voir la correction</button>
+    <div class="correction" id="c4">
+      <div class="corr-label">✅ Correction détaillée</div>
+      <p>En tombant, Lucas a rompu sa <strong>barrière cutanée</strong> (la peau). Des micro-organismes pathogènes présents dans l'environnement ont pu pénétrer dans l'organisme : c'est une <strong>infection</strong>.</p>
+      <p>L'organisme réagit en déclenchant une <strong>réaction inflammatoire</strong> rapide et locale, caractérisée par la rougeur, le gonflement, la chaleur et la douleur au niveau du genou. Des cellules <strong>sentinelles</strong> ont détecté les microbes et émis des signaux chimiques de danger.</p>
+      <p>Ces signaux attirent des <strong>leucocytes</strong> (globules blancs), notamment des <strong>phagocytes</strong>, vers la zone infectée. Les phagocytes détruisent les microbes par <strong>phagocytose</strong> : adhésion, ingestion, digestion et expulsion.</p>
+      <p>La fièvre est un signe que l'infection est plus importante et que l'organisme se défend activement.</p>
+    </div>
+  </div>
+
+</div><!-- /exercices -->
+
+<!-- ════ GLOSSAIRE ════ -->
+
+<div id="glossaire" class="section">
+  <p class="section-label">Vocabulaire clé du chapitre</p>
+  <div class="glossary-grid">
+    <div class="glos-item"><div class="glos-term" style="color:var(--teal);">Micro-organisme</div><div class="glos-def">Être vivant invisible à l'œil nu : bactérie, virus, champignon microscopique…</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--teal);">Muqueuse</div><div class="glos-def">Tissu fin et humide qui tapisse certaines cavités du corps (nez, bouche, intestins…). Barrière fragile car fine et très irriguée.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--teal);">Microbiote</div><div class="glos-def">Ensemble des micro-organismes vivant naturellement sur notre peau et muqueuses sans causer de maladie.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--teal);">Barrière passive</div><div class="glos-def">Structure anatomique (peau, muqueuse) qui empêche mécaniquement l'entrée des microbes.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--coral);">Asepsie</div><div class="glos-def">Ensemble des pratiques visant à réduire les microbes à l'extérieur de l'organisme pour empêcher leur entrée (ex : lavage des mains).</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--coral);">Antiseptique</div><div class="glos-def">Produit qui détruit ou inactive les microbes sur les plaies ou muqueuses. S'applique directement sur la zone infectée.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--amber);">Infection</div><div class="glos-def">Situation où des micro-organismes pathogènes franchissent les barrières et pénètrent à l'intérieur de l'organisme.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--amber);">Réaction inflammatoire</div><div class="glos-def">Réponse rapide et locale de l'organisme à une infection. Signes : rougeur, chaleur, gonflement, douleur.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--amber);">Leucocyte</div><div class="glos-def">= Globule blanc. Cellule sanguine impliquée dans la défense de l'organisme contre les microbes.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--purple);">Phagocyte</div><div class="glos-def">Type de leucocyte capable de détruire les microbes par phagocytose.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--purple);">Phagocytose</div><div class="glos-def">Processus par lequel un phagocyte détruit un microbe en 4 étapes : adhésion, ingestion, digestion, expulsion.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--purple);">Antibiotique</div><div class="glos-def">Médicament qui détruit ou inactive des bactéries. Inefficace contre les virus.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--purple);">Antibiogramme</div><div class="glos-def">Test de laboratoire qui mesure la sensibilité d'une bactérie à différents antibiotiques grâce au diamètre de décoloration.</div></div>
+    <div class="glos-item"><div class="glos-term" style="color:var(--blue);">Bactérie résistante</div><div class="glos-def">Bactérie qui n'est plus détruite par un antibiotique. Se développe notamment à cause d'un usage abusif des antibiotiques.</div></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+  // Tabs
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // Lesson toggle
+  function toggleLesson(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  // QCM
+  let score = 0;
+  const answered = {};
+
+  function checkQcm(btn, qId, chosen, correct, explanation) {
+    if (answered[qId]) return;
+    answered[qId] = true;
+
+    const opts = document.querySelectorAll(`#${qId} .qcm-opt`);
+    opts.forEach(o => o.classList.add('done'));
+
+    const fb = document.getElementById(`fb-${qId}`);
+    if (chosen === correct) {
+      btn.classList.add('correct');
+      fb.className = 'feedback ok show';
+      fb.textContent = '✅ Bonne réponse ! ' + explanation;
+      score++;
+      document.getElementById('score').textContent = score;
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback ko show';
+      fb.textContent = '❌ ' + explanation;
+      // Highlight correct
+      opts.forEach(o => {
+        if (o.textContent.startsWith(correct)) o.classList.add('correct');
+      });
+    }
+  }
+
+  // Vrai / Faux
+  function checkVF(blockId, chosen, correct, explanation) {
+    const block = document.getElementById(blockId);
+    if (block.dataset.done) return;
+    block.dataset.done = 'true';
+    const btns = block.querySelectorAll('.qcm-opt');
+    btns.forEach(b => b.classList.add('done'));
+    const fb = document.getElementById(`fb-${blockId}`);
+    if (chosen === correct) {
+      event.target.classList.add('correct');
+      fb.className = 'feedback ok show';
+      fb.textContent = '✅ ' + explanation;
+    } else {
+      event.target.classList.add('wrong');
+      fb.className = 'feedback ko show';
+      fb.textContent = '❌ ' + explanation;
+    }
+  }
+
+  // Open corrections
+  function toggleCorr(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('show');
+  }
+</script>
+
+</body>
+</html>
